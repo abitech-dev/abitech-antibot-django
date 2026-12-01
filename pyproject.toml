@@ -1,6 +1,6 @@
 [project]
 name = "abitechdev-antibot-django"
-version = "0.1.0"
+version = "0.1.1"
 description = "Protege los formularios de Django contra bots con Turnstile o reCAPTCHA, validando el token en el servidor"
 readme = "README.md"
 license = "MIT"

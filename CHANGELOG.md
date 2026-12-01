@@ -5,6 +5,8 @@ SemVer 2.0.
 
 ## [Sin publicar]
 
+## [0.1.1] - 2026-12-01
+
 ### Corregido
 
 - Las imágenes y los enlaces del README se ven en PyPI.
@@ -22,5 +24,6 @@ SemVer 2.0.
 - `fake_verification()` para las pruebas del proyecto, sin llamar al
   proveedor.
 
-[Sin publicar]: https://github.com/abitech-dev/abitech-antibot-django/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/abitech-dev/abitech-antibot-django/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/abitech-dev/abitech-antibot-django/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/abitech-dev/abitech-antibot-django/releases/tag/v0.1.0
