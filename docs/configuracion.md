@@ -50,4 +50,8 @@ publica Cloudflare, que recorren el flujo completo sin bots reales.
 | `2x0000000000000000000000000000000AA` | Siempre falla |
 | `3x0000000000000000000000000000000AA` | Responde que el token ya se usó |
 
+Con estas claves Cloudflare responde el dominio `example.com` y ninguna acción, y
+marca la respuesta como de prueba. El paquete la reconoce y no compara `HOSTNAMES`
+ni la acción esperada; con una clave real esa marca no llega.
+
 Fuente: [Turnstile, *Testing*](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).

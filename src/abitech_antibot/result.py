@@ -14,6 +14,8 @@ class VerificationResult:
     hostname: str | None = None
     action: str | None = None
     score: float | None = None
+    # Cloudflare lo marca al responder a una de sus claves de prueba.
+    testing: bool = False
 
     @property
     def message(self) -> str:
@@ -28,4 +30,5 @@ class VerificationResult:
             hostname=self.hostname,
             action=self.action,
             score=self.score,
+            testing=self.testing,
         )
