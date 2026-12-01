@@ -131,3 +131,26 @@ def test_sin_clave_secreta_no_arranca(settings: Any) -> None:
 
     with pytest.raises(ImproperlyConfigured, match="SECRET"):
         verify("token")
+
+
+def test_la_clave_de_prueba_de_cloudflare_no_exige_dominio_ni_accion(
+    provider: FakeProvider, antibot: Callable[..., None]
+) -> None:
+    """Sus respuestas no traen la acción y dicen example.com como dominio."""
+    antibot(HOSTNAMES=["app.ejemplo.pe"])
+    provider.response = {
+        "success": True,
+        "hostname": "example.com",
+        "metadata": {"result_with_testing_key": True},
+    }
+
+    assert verify("XXXX.DUMMY.TOKEN.XXXX", action="registro").success
+
+
+def test_sin_la_marca_de_prueba_exige_dominio_y_accion(
+    provider: FakeProvider, antibot: Callable[..., None]
+) -> None:
+    antibot(HOSTNAMES=["app.ejemplo.pe"])
+    provider.response = {"success": True, "hostname": "example.com", "metadata": {}}
+
+    assert verify("token", action="registro").errors == ("hostname-mismatch",)

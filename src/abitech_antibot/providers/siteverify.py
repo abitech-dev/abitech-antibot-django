@@ -26,12 +26,14 @@ class SiteVerifyProvider:
         data = self._post(fields, timeout)
         errors = data.get("error-codes", [])
         score = data.get("score")
+        metadata = data.get("metadata")
         return VerificationResult(
             success=data.get("success") is True,
             errors=tuple(str(error) for error in errors) if isinstance(errors, list) else (),
             hostname=_text(data.get("hostname")),
             action=_text(data.get("action")),
             score=float(score) if isinstance(score, (int, float)) else None,
+            testing=isinstance(metadata, dict) and metadata.get("result_with_testing_key") is True,
         )
 
     def _post(self, fields: dict[str, str], timeout: float) -> dict[str, object]:

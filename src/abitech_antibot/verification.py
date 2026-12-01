@@ -56,6 +56,9 @@ def apply_policy(
     """Lo que el proveedor aceptó pero el sitio no admite."""
     if not response.success:
         return response
+    # Las claves de prueba responden example.com y sin acción; no hay qué comparar.
+    if response.testing:
+        return response
     if config.hostnames and response.hostname not in config.hostnames:
         return response.failed_with("hostname-mismatch")
     if action is not None and response.action != action:
