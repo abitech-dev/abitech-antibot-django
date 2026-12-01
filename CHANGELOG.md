@@ -5,6 +5,8 @@ SemVer 2.0.
 
 ## [Sin publicar]
 
+## [0.1.0] - 2026-12-01
+
 ### Añadido
 
 - `verify()` comprueba el token de Cloudflare Turnstile, reCAPTCHA v2 o v3.
@@ -15,3 +17,6 @@ SemVer 2.0.
 - `manage.py check` falla si la verificación queda apagada en producción.
 - `fake_verification()` para las pruebas del proyecto, sin llamar al
   proveedor.
+
+[Sin publicar]: https://github.com/abitech-dev/abitech-antibot-django/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/abitech-dev/abitech-antibot-django/releases/tag/v0.1.0
