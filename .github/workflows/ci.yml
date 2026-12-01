@@ -1,0 +1,108 @@
+name: Integración continua
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+jobs:
+  paquete:
+    name: Paquete (secretos, dependencias y archivo publicado)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      # Keep a Changelog, con la sección de lo próximo a publicar.
+      - name: Revisar el CHANGELOG
+        run: grep -qx '## \[Sin publicar\]' CHANGELOG.md
+
+      # Sin secretos en el historial.
+      - name: Buscar secretos
+        run: |
+          archivo=gitleaks_${GITLEAKS}_linux_x64.tar.gz
+          curl -fsSLO --retry 5 --retry-all-errors "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS/$archivo"
+          echo "$GITLEAKS_SHA256  $archivo" | sha256sum -c
+          tar -xzf "$archivo" gitleaks
+          ./gitleaks git --redact --no-banner
+
+      - name: Auditar dependencias
+        run: |
+          uv export --locked --all-extras --no-dev --no-emit-project --no-hashes > requisitos.txt
+          uvx pip-audit -r requisitos.txt
+
+      # Lo que instala pip, sin pruebas ni instrucciones de IA.
+      - name: Revisar el archivo publicado
+        run: |
+          uv build
+          unzip -Z1 dist/*.whl > contenido.txt
+          for requerido in abitech_antibot/__init__.py abitech_antibot/py.typed; do
+            grep -qx "$requerido" contenido.txt || { echo "Falta $requerido"; exit 1; }
+          done
+          if grep -E '^(tests|docs|\.claude)/|CLAUDE\.md$' contenido.txt; then
+            echo "El paquete lleva carpetas de desarrollo"; exit 1
+          fi
+
+  estatico:
+    name: Ruff y mypy
+    needs: paquete
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy
+
+  pruebas:
+    name: Python ${{ matrix.python }} con Django ${{ matrix.django }}
+    needs: paquete
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      # Cada Django prometido, con su Python mínimo, y el último con el más nuevo.
+      matrix:
+        include:
+          - { python: "3.10", django: "4.2.*", drf: "3.14.*" }
+          - { python: "3.10", django: "5.2.*", drf: "3.15.*" }
+          - { python: "3.12", django: "6.0.*", drf: "3.16.*" }
+          - { python: "3.14", django: "6.0.*", drf: "3.16.*" }
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Instalar la combinación
+        run: |
+          uv sync --locked
+          uv pip install "django==${{ matrix.django }}" "djangorestframework==${{ matrix.drf }}"
+
+      - name: Pruebas
+        run: uv run --no-sync pytest

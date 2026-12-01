@@ -1,0 +1,74 @@
+name: Publicación
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    name: Leer la versión del CHANGELOG
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      numero: ${{ steps.version.outputs.numero }}
+      publicada: ${{ steps.version.outputs.publicada }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Se publica la primera versión con fecha, igual a la de pyproject.toml.
+      - name: Leer la versión
+        id: version
+        run: |
+          version=$(grep -m1 -oP '^## \[\K\d+\.\d+\.\d+(?=\] - \d{4}-\d{2}-\d{2})' CHANGELOG.md)
+          grep -qx "version = \"$version\"" pyproject.toml || {
+            echo "pyproject.toml no dice la versión $version del CHANGELOG"; exit 1; }
+          echo "numero=$version" >> "$GITHUB_OUTPUT"
+          if git tag -l "v$version" | grep -q .; then
+            echo "publicada=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publicar:
+    name: Publicar en PyPI
+    needs: version
+    if: needs.version.outputs.publicada != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/abitechdev-antibot-django/
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - run: uv build
+
+      # PyPI confía en este workflow por OIDC, sin token guardado.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+      - name: Crear la etiqueta y el release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.numero }}
+        run: |
+          awk -v encabezado="## [$VERSION]" 'index($0, encabezado) == 1 { dentro = 1; next }
+            dentro && /^## \[/ { exit } dentro' CHANGELOG.md > notas.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" \
+            --title "v$VERSION" --notes-file notas.md dist/*
