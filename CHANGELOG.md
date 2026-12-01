@@ -5,6 +5,10 @@ SemVer 2.0.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Las imágenes y los enlaces del README se ven en PyPI.
+
 ## [0.1.0] - 2026-12-01
 
 ### Añadido
