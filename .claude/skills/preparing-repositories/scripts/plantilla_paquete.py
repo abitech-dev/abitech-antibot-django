@@ -11,7 +11,7 @@ import subprocess
 DD = sorted(glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "plugins", "cache",
                                    "diagram-design", "*", "*", "skills", "diagram-design")))[-1]
 ICONOS_FUENTE = os.path.join(DD, "references", "primitive-icons.md")
-LICENCIA_TABLER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "LICENSE-tabler.txt")
+LICENCIA_TABLER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "license-tabler.txt")
 SANS = "'Inter', system-ui, sans-serif"
 MONO = "'JetBrains Mono', ui-monospace, monospace"
 SKINS = {
@@ -144,7 +144,20 @@ def _tarjeta(icono, alt, titulo, frase):
     )
 
 
-def readme(t):
+def readme(t, repositorio=None):
+    """README del paquete. Con ``repositorio`` (``dueño/repo``) las rutas van
+    absolutas a GitHub, porque npm y PyPI muestran el README fuera del repo."""
+    texto = _readme_relativo(t)
+    if repositorio is None:
+        return texto
+    archivos = f"https://raw.githubusercontent.com/{repositorio}/main/"
+    paginas = f"https://github.com/{repositorio}/blob/main/"
+    texto = re.sub(r'(src|srcset)="(?!https?:)([^"]+)"', lambda m: f'{m.group(1)}="{archivos}{m.group(2)}"', texto)
+    texto = re.sub(r'href="(?!https?:|#)([^"]+)"', lambda m: f'href="{paginas}{m.group(1)}"', texto)
+    return re.sub(r"\]\((?!https?:|#)([^)]+)\)", lambda m: f"]({paginas}{m.group(1)})", texto)
+
+
+def _readme_relativo(t):
     filas = "".join("  <tr>\n" + _tarjeta(*t["tarjetas"][i]) + _tarjeta(*t["tarjetas"][i + 1]) + "  </tr>\n"
                     for i in range(0, len(t["tarjetas"]), 2))
     insignias = "\n".join(f"  {b}" for b in t["insignias"])

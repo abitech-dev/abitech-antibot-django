@@ -119,6 +119,6 @@ EN.update({
     "lic": "Copyright © 2026 ABItech Perú. MIT license, see [LICENSE](LICENSE).",
 })
 
-kit.escribir(SALIDA, "README.md", kit.readme(ES))
-kit.escribir(SALIDA, "README.en.md", kit.readme(EN))
+kit.escribir(SALIDA, "README.md", kit.readme(ES, repositorio=REPO))
+kit.escribir(SALIDA, "README.en.md", kit.readme(EN, repositorio=REPO))
 print("listo")

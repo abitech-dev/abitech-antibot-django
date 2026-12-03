@@ -117,6 +117,9 @@ instala. Modelo vigente: `abitech-sso-laravel`.
 - Diagrama, íconos y README se generan con `scripts/plantilla_paquete.py`
   desde una configuración; `ejemplo_paquete.py` es la de antibot. Para más
   de un diagrama en el mismo repositorio, `diagrama(..., base="nombre")`.
+- Con `kit.readme(t, repositorio="dueño/repo")` las imágenes y los enlaces
+  van absolutos a GitHub: npm y PyPI muestran el README fuera del repo y
+  `docs/` no viaja en el paquete.
 
 ````markdown
 <p align="center">
@@ -202,7 +205,7 @@ Todo paquete de abitech usa la misma familia, emparejada con el logo de
 ABItech. Se genera, no se dibuja a mano:
 
 ```bash
-S=~/.claude/skills/preparing-repositories/scripts
+S=<carpeta de la skill preparing-repositories>/scripts
 uv run --with fonttools==4.60.1 python $S/logo_paquete.py   --nombre Anti,Bot --edicion LARAVEL --icono antibot --salida docs/imagenes
 ```
 

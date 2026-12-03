@@ -1,13 +1,13 @@
 ---
 name: naming-repositories
-description: Elige o revisa el nombre de un repositorio Git o de un paquete npm, Composer o PyPI según el estándar interno de nomenclatura v1.3 de abitech (empresa, producto y componente con un sufijo del catálogo). Usar cuando se cree un repositorio o un paquete, se proponga un nombre, se renombre uno o se revise si un nombre cumple el estándar.
+description: Elige o revisa el nombre de un repositorio Git o de un paquete npm, Composer o PyPI según el estándar interno de nomenclatura v1.4 de abitech (empresa, producto y componente con un sufijo del catálogo). Usar cuando se cree un repositorio o un paquete, se proponga un nombre, se renombre uno o se revise si un nombre cumple el estándar.
 when_to_use: Al crear, nombrar, renombrar o revisar un repositorio o un paquete npm, Composer o PyPI.
 ---
 
 # Nombrar repositorios y paquetes
 
 Norma corta en `core/01` reglas 5 y 6. Este es el estándar completo
-(versión 1.3, vigente desde el 2026-12-01; alcance Git, GitHub, npm,
+(versión 1.4, vigente desde el 2026-12-03; alcance Git, GitHub, npm,
 Composer y PyPI).
 
 ## Alcance
@@ -64,6 +64,7 @@ orden.
 | Peticiones para probar una API, o pruebas de punta a punta | `-collection`, `-e2e` |
 | La infraestructura o su documentación | `-iac`, `-k8s`, `-docs` |
 | Una herramienta de comandos o una librería | `-cli`, `-sdk`, `-laravel`, `-django` |
+| La configuración de herramientas del equipo (agentes, editor) | `-config` |
 
 Si ningún sufijo describe el repositorio, se propone uno nuevo y se agrega
 al catálogo (esta skill y `core/01`) antes de crearlo.
@@ -85,6 +86,7 @@ al catálogo (esta skill y `core/01`) antes de crearlo.
 | Microservicios (opcional) | `-auth`, `-payments`, `-notifications` | autenticación, pagos, correos y mensajes |
 | DevOps | `-iac`, `-k8s`, `-docs` | Terraform o CloudFormation, Kubernetes, documentación |
 | Herramientas | `-cli` | herramienta de línea de comandos y sus librerías |
+| | `-config` | configuración de agentes de IA, editor y máquina, con su instalador |
 | | `-sdk` | librería que usan otros programas, sin framework |
 | | `-laravel`, `-vue`, `-django` | librería para un framework; el sufijo es el framework |
 
@@ -108,12 +110,13 @@ nombre. Todos los paquetes quedan bajo la misma marca.
 | Producto separado | `arsy-coworker-api`, `arsy-coworker-web`, `arsy-coworker-panel`, `arsy-coworker-collection` |
 | Monolito | `arsy-academy-app`, `arsy-academy-collection`, `elise-actas-collection` |
 | Herramienta | `abitech-openchasqui-cli`, que publica `@abitechdev/openchasqui` |
+| Configuración | `abitech-devkit-config`, con reglas, agentes y editor del equipo |
 | Librería de framework | `abitech-antibot-laravel`, que publica `abitechdev/antibot-laravel`; `abitech-antibot-django`, que publica `abitechdev-antibot-django` |
 
 ## Comprobar
 
 - Tres segmentos o más, con el último en el catálogo:
-  `^[a-z0-9]+(-[a-z0-9]+)+-(web|panel|mobile|ui|api|worker|ws|app|collection|e2e|auth|payments|notifications|iac|k8s|docs|cli|sdk|laravel|vue|django)$`.
+  `^[a-z0-9]+(-[a-z0-9]+)+-(web|panel|mobile|ui|api|worker|ws|app|collection|e2e|auth|payments|notifications|iac|k8s|docs|cli|config|sdk|laravel|vue|django)$`.
 - La empresa es la dueña del sistema, no quien lo desarrolla, si son
   distintas.
 - Un repositorio existente que no cumple se informa con su nombre
