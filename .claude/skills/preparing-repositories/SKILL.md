@@ -56,7 +56,7 @@ igual en el *About* y en el `description` del manifiesto.
 **7. Comprobar.**
 
 ```bash
-python ~/.claude/skills/preparing-repositories/scripts/check_readme.py README.md
+python <carpeta de esta skill>/scripts/check_readme.py README.md
 ```
 
 - 0 errores. Revisa título, descripción, separadores, relleno, enlaces,
