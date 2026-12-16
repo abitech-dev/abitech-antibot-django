@@ -49,8 +49,8 @@ Dónde se guarda su versión y cómo se sincroniza, en `CLAUDE.local.md`, que no
 se versiona.
 
 - `rules/core/`, `agents/`, `hooks/*.py` y las skills son copia de la base
-  global. No se editan aquí; el cambio va a la base y llega al restaurar el
-  proyecto.
+  global. No se editan aquí; el cambio va a la base y llega con
+  `devkit apply`.
 - Una buena práctica que convenga fijar se propone como cambio en su
   regla; nunca se aplica en silencio.
 
